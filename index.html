@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#070d1e">
+  <title>Space Outpost: Emergency Protocol</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <div class="stars" aria-hidden="true"></div>
+  <header class="topbar">
+    <a class="brand" href="#top" aria-label="Space Outpost home">
+      <span class="brand-mark">✳</span><span>ORBITAL<span class="brand-light"> / RESCUE</span></span>
+    </a>
+    <div class="top-status"><span class="live-dot"></span> STATION LINK ACTIVE <span class="status-divider">/</span> SECTOR 07</div>
+    <div class="crew-tag"><span class="crew-icon">♙</span> CREW <b>01</b></div>
+  </header>
+
+  <main id="top">
+    <section class="intro">
+      <div class="eyebrow"><span>MISSION CONTROL</span><span class="eyebrow-line"></span><span>PROTOCOL 09-A</span></div>
+      <h1>Space Outpost<span class="title-period">.</span><br><span class="title-second">Emergency Protocol</span></h1>
+      <p class="intro-copy">The station is failing. You’re the last one aboard.<br>Find the systems. Make the repairs. Bring everyone home.</p>
+    </section>
+
+    <section class="game-layout" aria-label="Space Outpost game">
+      <div class="game-main">
+        <div class="game-toolbar">
+          <div class="level-tabs" role="tablist" aria-label="Choose mission">
+            <button class="level-tab active" id="calm-tab" role="tab" aria-selected="true" data-level="calm"><span class="tab-index">01</span> FIRST CONTACT</button>
+            <button class="level-tab" id="emergency-tab" role="tab" aria-selected="false" data-level="emergency"><span class="tab-index">02</span> RED ALERT <span class="alert-mini">!</span></button>
+          </div>
+          <button class="restart-button" id="restart" type="button" title="Restart this level"><span>↻</span> RESTART</button>
+        </div>
+
+        <div class="scene-frame">
+          <canvas id="game" width="960" height="540" aria-label="Top down space station repair game"></canvas>
+          <div class="scene-vignette"></div>
+          <div class="mission-label"><span class="mission-dot"></span><span id="scene-label">NOVA STATION · HABITAT RING</span></div>
+          <div class="scene-controls" id="scene-controls">WASD / ARROW KEYS <span>·</span> MOVE <span>·</span> E / SPACE <span>·</span> REPAIR</div>
+          <div class="toast" id="toast" role="status" aria-live="polite"></div>
+          <div class="end-overlay hidden" id="end-overlay">
+            <div class="end-card"><div class="end-symbol" id="end-symbol">✦</div><div class="end-kicker" id="end-kicker">MISSION COMPLETE</div><h2 id="end-title">Outpost secured.</h2><p id="end-copy"></p><button class="primary-button" id="play-again">RUN IT BACK <span>↗</span></button></div>
+          </div>
+        </div>
+        <div class="game-foot"><span><span class="keycap">W</span><span class="keycap">A</span><span class="keycap">S</span><span class="keycap">D</span> MOVE</span><span class="foot-separator">/</span><span><span class="keycap key-wide">E</span> REPAIR IN RANGE</span><span class="foot-hint">Find every damaged system <span>→</span></span></div>
+      </div>
+
+      <aside class="dashboard">
+        <div class="panel panel-mission">
+          <div class="panel-head"><span>MISSION STATUS</span><span class="tiny-cross">✣</span></div>
+          <div class="mission-name" id="mission-name">First Contact</div>
+          <p class="mission-desc" id="mission-desc">Take a breath. Learn the station and bring its core back online.</p>
+          <div class="objective"><span class="objective-icon">◎</span><div><small>PRIMARY OBJECTIVE</small><strong id="objective-text">Restore all 4 systems</strong></div></div>
+          <div class="progress-row"><span>REPAIRS COMPLETE</span><b id="repair-count">0 / 4</b></div>
+          <div class="progress-track"><div id="progress-fill"></div></div>
+        </div>
+        <div class="panel stats-panel">
+          <div class="panel-head"><span>FLIGHT TELEMETRY</span><span class="live-label">● LIVE</span></div>
+          <div class="stat-grid">
+            <div class="stat"><span class="stat-label">SCORE</span><strong id="score">0000</strong><span class="stat-sub">MISSION PTS</span></div>
+            <div class="stat"><span class="stat-label">TIME</span><strong id="timer">∞</strong><span class="stat-sub" id="timer-caption">NO RUSH</span></div>
+            <div class="stat resources-stat"><span class="stat-label">ENERGY CELLS</span><strong id="energy">08 <i>UNITS</i></strong><div class="energy-pips" id="energy-pips"></div></div>
+          </div>
+        </div>
+        <div class="systems-panel">
+          <div class="systems-title"><span>STATION SYSTEMS</span><span id="system-state">4 OFFLINE</span></div>
+          <div id="systems-list" class="systems-list"></div>
+        </div>
+        <div class="pilot-card"><div class="pilot-portrait">⌁</div><div><small>ON COMMS · ENGINEERING</small><p>“One thing at a time.<br>You’ve got this, captain.”</p></div><span class="comms-bars"><i></i><i></i><i></i></span></div>
+      </aside>
+    </section>
+    <footer class="page-footer"><span>NO SIGNAL IS TOO FAR.</span><span>© 2186 NOVA STATION <b>·</b> EMERGENCY SERVICES</span><span>STAY SHARP <span class="footer-star">✦</span></span></footer>
+  </main>
+</body>
+</html>
