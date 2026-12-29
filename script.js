@@ -60,10 +60,31 @@
     }
     ctx.textAlign='left';
   }
+  function drawHabitatRing(t){
+    ctx.save();
+    ctx.strokeStyle='rgba(80,174,207,.32)';ctx.lineWidth=6;
+    ctx.beginPath();ctx.ellipse(480,270,265,145,0,0,TAU);ctx.stroke();
+    ctx.strokeStyle='rgba(124,212,231,.55)';ctx.lineWidth=1.5;ctx.setLineDash([13,7]);
+    ctx.beginPath();ctx.ellipse(480,270,265,145,0,0,TAU);ctx.stroke();ctx.setLineDash([]);
+    ctx.strokeStyle='rgba(117,194,226,.35)';ctx.lineWidth=2;
+    for(const s of specs){ctx.beginPath();ctx.moveTo(480,270);ctx.lineTo(s.x,s.y);ctx.stroke()}
+    for(let i=0;i<16;i++){
+      const a=i*TAU/16+t*.00012,x=480+Math.cos(a)*265,y=270+Math.sin(a)*145;
+      const active=(i+Math.floor(t/500))%4===0;
+      ctx.fillStyle=active?'#83e6c1':'#41617e';ctx.shadowColor=active?'#83e6c1':'transparent';ctx.shadowBlur=active?8:0;
+      ctx.beginPath();ctx.arc(x,y,active?3:2,0,TAU);ctx.fill();
+    }
+    const pulse=.65+.35*Math.sin(t*.003);
+    ctx.fillStyle='#101e34';ctx.strokeStyle=`rgba(98,228,237,${pulse})`;ctx.lineWidth=2;ctx.shadowColor='#62e4ed';ctx.shadowBlur=14;
+    ctx.beginPath();for(let i=0;i<6;i++){const a=-Math.PI/2+i*TAU/6,x=480+Math.cos(a)*25,y=270+Math.sin(a)*25;i?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.closePath();ctx.fill();ctx.stroke();
+    ctx.shadowBlur=0;ctx.fillStyle='#83e6c1';ctx.beginPath();ctx.arc(480,270,5,0,TAU);ctx.fill();
+    ctx.fillStyle='#9cc2d8';ctx.font='7px DM Mono,monospace';ctx.textAlign='center';ctx.fillText('STATION HUB',480,304);
+    ctx.restore();
+  }
   function drawStation(s,i,t){const done=repairs[i],pulse=.5+.5*Math.sin(t*.004+i);ctx.save();ctx.translate(s.x,s.y);const col=done?'#75e4bc':s.color;if(!done){ctx.globalAlpha=.08+.06*pulse;ctx.fillStyle=col;ctx.beginPath();ctx.arc(0,0,74+5*pulse,0,TAU);ctx.fill();ctx.globalAlpha=1}ctx.fillStyle=done?'#102b2b':'#172338';ctx.strokeStyle=done?'#397d69':col+'77';ctx.lineWidth=1.5;ctx.beginPath();ctx.roundRect(-50,-33,100,66,8);ctx.fill();ctx.stroke();ctx.fillStyle='#0a1322';ctx.beginPath();ctx.roundRect(-39,-21,78,42,5);ctx.fill();ctx.strokeStyle=done?'#55b998':col+'55';ctx.stroke();ctx.fillStyle=col;ctx.globalAlpha=done?1:.6+.4*pulse;ctx.font='20px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(done?'✓':s.icon,0,0);ctx.globalAlpha=1;ctx.fillStyle=done?'#79d5b1':'#b4c3d9';ctx.font='7px DM Mono,monospace';ctx.fillText(s.name,0,50);if(!done){ctx.strokeStyle=col;ctx.globalAlpha=.5+.5*pulse;ctx.lineWidth=1;ctx.beginPath();ctx.arc(0,0,43+2*pulse,0,TAU);ctx.stroke();ctx.globalAlpha=1}ctx.restore()}
   function drawPlayer(t){ctx.save();ctx.translate(player.x,player.y);const bob=Math.sin(t*.009)*1.2;ctx.fillStyle='rgba(0,0,0,.4)';ctx.beginPath();ctx.ellipse(0,13,14,6,0,0,TAU);ctx.fill();ctx.shadowColor='#72e5ec';ctx.shadowBlur=13;ctx.font='25px "Segoe UI Emoji", "Apple Color Emoji", sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('🧑‍🚀',0,bob);ctx.shadowBlur=0;ctx.strokeStyle='#d2fbff';ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(Math.cos(player.face)*12,Math.sin(player.face)*12);ctx.lineTo(Math.cos(player.face)*18,Math.sin(player.face)*18);ctx.stroke();ctx.fillStyle='#c4f7f3';ctx.beginPath();ctx.arc(Math.cos(player.face)*18,Math.sin(player.face)*18,2,0,TAU);ctx.fill();ctx.restore()}
   function drawHazards(t){hazards.forEach((h,i)=>{const a=t*.0009*(i%2?-.8:1)+h.phase;const x=480+Math.cos(a)*(i?155:208),y=270+Math.sin(a)*(i?100:155);h.x=x;h.y=y;const g=ctx.createRadialGradient(x,y,2,x,y,25);g.addColorStop(0,'rgba(255,83,111,.28)');g.addColorStop(1,'rgba(255,83,111,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,25,0,TAU);ctx.fill();ctx.strokeStyle='#ff6077';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,h.r,0,TAU);ctx.stroke();ctx.fillStyle='#ff93a0';ctx.beginPath();ctx.arc(x,y,3,0,TAU);ctx.fill();if(hitCooldown<=0&&Math.hypot(player.x-x,player.y-y)<h.r+player.r){hitCooldown=1.1;player.x=480;player.y=372;energy=Math.max(0,energy-1);score=Math.max(0,score-50);updateHUD();toast('Hazard impact · −1 energy · repositioned')}})}
-  function draw(t){ctx.clearRect(0,0,W,H);drawStarfield(t);drawRoom();if(level==='calm')drawSolarWings(t);stations.forEach((s,i)=>drawStation(s,i,t));if(level==='emergency'&&running)drawHazards(t);sparkles=sparkles.filter(p=>p.life>0);sparkles.forEach(p=>{p.x+=p.vx*.016;p.y+=p.vy*.016;p.life-=.016;ctx.globalAlpha=Math.max(0,p.life);ctx.fillStyle=p.color;ctx.fillRect(p.x,p.y,2,2)});ctx.globalAlpha=1;drawPlayer(t);if(running){const nearest=specs.find((s,i)=>!repairs[i]&&Math.hypot(s.x-player.x,s.y-player.y)<67);if(nearest){ctx.fillStyle='#d8f8f4';ctx.font='9px DM Mono,monospace';ctx.textAlign='center';ctx.fillText('E  REPAIR',player.x,player.y-25)}}}
+  function draw(t){ctx.clearRect(0,0,W,H);drawStarfield(t);drawRoom();if(level==='calm'){drawHabitatRing(t);drawSolarWings(t)}stations.forEach((s,i)=>drawStation(s,i,t));if(level==='emergency'&&running)drawHazards(t);sparkles=sparkles.filter(p=>p.life>0);sparkles.forEach(p=>{p.x+=p.vx*.016;p.y+=p.vy*.016;p.life-=.016;ctx.globalAlpha=Math.max(0,p.life);ctx.fillStyle=p.color;ctx.fillRect(p.x,p.y,2,2)});ctx.globalAlpha=1;drawPlayer(t);if(running){const nearest=specs.find((s,i)=>!repairs[i]&&Math.hypot(s.x-player.x,s.y-player.y)<67);if(nearest){ctx.fillStyle='#d8f8f4';ctx.font='9px DM Mono,monospace';ctx.textAlign='center';ctx.fillText('E  REPAIR',player.x,player.y-25)}}}
   function loop(now){const dt=Math.min(.04,(now-last)/1000);last=now;elapsed+=dt;hitCooldown=Math.max(0,hitCooldown-dt);if(running){move(dt);timeLeft-=dt;if(timeLeft<=0){timeLeft=0;updateHUD();finish(false)}else if(Math.floor(timeLeft)!==Math.floor(timeLeft+dt))updateHUD()}draw(now);requestAnimationFrame(loop)}
   window.addEventListener('keydown',e=>{const k=e.key.length===1?e.key.toLowerCase():e.key;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(k))e.preventDefault();keys.add(k);if((k==='e'||k===' ')&&!e.repeat)repair()});window.addEventListener('keyup',e=>keys.delete(e.key.length===1?e.key.toLowerCase():e.key));window.addEventListener('blur',()=>keys.clear());document.querySelectorAll('.level-tab').forEach(b=>b.addEventListener('click',()=>setLevel(b.dataset.level)));$('restart').addEventListener('click',()=>setLevel(level));$('play-again').addEventListener('click',()=>setLevel(level));canvas.addEventListener('click',e=>{const r=canvas.getBoundingClientRect(),x=(e.clientX-r.left)*W/r.width,y=(e.clientY-r.top)*H/r.height;if(level==='calm'){player.x=x;player.y=y}});
   setLevel('calm');requestAnimationFrame(loop);
